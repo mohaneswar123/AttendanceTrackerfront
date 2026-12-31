@@ -42,6 +42,7 @@ function FeatureBottomNav({ feature, onAdd }) {
   return (
     <nav
       aria-label={`${feature.name} sections`}
+      data-bottom-bar
       className="md:hidden fixed bottom-0 inset-x-0 z-50 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pointer-events-none"
     >
       {onAdd && (
