@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import useDismiss from '../../hooks/useDismiss';
+import useOpensUpward from '../../hooks/useOpensUpward';
 import { formatShortTime } from '../../utils/calendarDate';
 import { categoryOf, timeRange } from '../../utils/timetable';
 
@@ -8,6 +9,7 @@ const MENU_ITEM = 'w-full flex items-center gap-2.5 px-4 py-3 md:px-3 md:py-2.5 
 
 function ActivityMenu({ activity, open, onToggle, onClose, onEdit, onDelete }) {
   const ref = useDismiss(open, onClose);
+  const [menuRef, upward] = useOpensUpward(open);
 
   const choose = (action) => () => {
     onClose();
@@ -27,7 +29,7 @@ function ActivityMenu({ activity, open, onToggle, onClose, onEdit, onDelete }) {
         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full mt-1 z-30 w-40 rounded-xl bg-slate-900 border border-line shadow-lg py-1 text-base md:text-sm">
+        <div ref={menuRef} role="menu" className={`absolute right-0 ${upward ? 'bottom-full mb-1' : 'top-full mt-1'} z-30 w-40 rounded-xl bg-slate-900 border border-line shadow-lg py-1 text-base md:text-sm`}>
           <button role="menuitem" onClick={choose(onEdit)} className={`${MENU_ITEM} text-slate-300 hover:bg-white/5`}>
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
             Edit

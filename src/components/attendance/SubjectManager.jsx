@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AttendanceContext } from '../../contexts/AttendanceContext';
 import useDismiss from '../../hooks/useDismiss';
+import useOpensUpward from '../../hooks/useOpensUpward';
 import { initialOf, SUBJECT_COLORS, SUBJECT_COLOR_NAMES, subjectTone, tally } from '../../utils/attendance';
 import { PlusIcon } from '../icons';
 
@@ -9,6 +10,7 @@ import { PlusIcon } from '../icons';
 function SubjectMenu({ subject, onEdit, onDelete }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
+  const [menuRef, upward] = useOpensUpward(open);
 
   const choose = (action) => () => {
     setOpen(false);
@@ -30,7 +32,7 @@ function SubjectMenu({ subject, onEdit, onDelete }) {
         </svg>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full mt-1 z-30 w-48 overlay py-1 text-base md:text-sm">
+        <div ref={menuRef} role="menu" className={`absolute right-0 ${upward ? 'bottom-full mb-1' : 'top-full mt-1'} z-30 w-48 overlay py-1 text-base md:text-sm`}>
           <button role="menuitem" onClick={choose(onEdit)} className="w-full text-left px-4 py-3 md:px-3 md:py-2.5 text-slate-300 hover:bg-white/5">
             Rename or recolour
           </button>

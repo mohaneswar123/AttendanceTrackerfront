@@ -2,6 +2,7 @@ import React, { useContext, useMemo, useState } from 'react';
 import { AttendanceContext } from '../../contexts/AttendanceContext';
 import ConfirmDialog from '../ConfirmDialog';
 import useDismiss from '../../hooks/useDismiss';
+import useOpensUpward from '../../hooks/useOpensUpward';
 import { initialOf, subjectTone, tally } from '../../utils/attendance';
 import { todayLocal } from '../../utils/date';
 
@@ -28,6 +29,7 @@ const dayHeading = (iso, today) => {
 function RowMenu({ record, onChange, onDelete }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
+  const [menuRef, upward] = useOpensUpward(open);
 
   const choose = (action) => () => {
     setOpen(false);
@@ -49,7 +51,7 @@ function RowMenu({ record, onChange, onDelete }) {
         </svg>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full mt-1 z-30 w-48 overlay py-1 text-base md:text-sm">
+        <div ref={menuRef} role="menu" className={`absolute right-0 ${upward ? 'bottom-full mb-1' : 'top-full mt-1'} z-30 w-48 overlay py-1 text-base md:text-sm`}>
           {STATUSES.filter(status => status !== record.status).map(status => (
             <button
               key={status}
@@ -172,7 +174,8 @@ function AttendanceHistory() {
               </span>
             </div>
 
-            <ul className="surface divide-y divide-line overflow-hidden">
+            {/* No overflow-hidden: it would cut off a row's menu at the card's edge */}
+            <ul className="surface divide-y divide-line">
               {day.records.map(record => {
                 const tone = subjectTone(record.subject || { name: '' });
                 const hours = Number(record.classNumber) || 1;
